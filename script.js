@@ -2,6 +2,10 @@
 const result = document.getElementById("result");
 const ideaInput = document.getElementById("ideaInput");
 
+// =============================
+// GESTION DES IDÉES
+// =============================
+
 function getIdeas() {
   try {
     return JSON.parse(localStorage.getItem("nexora_ideas")) || [];
@@ -63,6 +67,10 @@ function displayIdeas() {
   });
 }
 
+// =============================
+// NAVIGATION
+// =============================
+
 function discover() {
   showMessage(
     "Découvrir les opportunités",
@@ -78,10 +86,9 @@ function invent() {
 }
 
 function createProject() {
-  showMessage(
-    "Créer un projet",
-    "Utilise NEXORA PROJECT LAB pour construire ton projet."
-  );
+  document.getElementById("projectLab")?.scrollIntoView({
+    behavior: "smooth"
+  });
 }
 
 function solve() {
@@ -91,7 +98,6 @@ function solve() {
   );
 }
 
-// Navigation des cartes
 document.querySelectorAll("[data-action]").forEach(button => {
   button.addEventListener("click", () => {
     const actions = {
@@ -105,10 +111,12 @@ document.querySelectorAll("[data-action]").forEach(button => {
   });
 });
 
-// Bouton principal
 document.getElementById("discoverBtn")?.addEventListener("click", discover);
 
-// Enregistrer une idée
+// =============================
+// ENREGISTRER UNE IDÉE
+// =============================
+
 document.getElementById("saveIdea")?.addEventListener("click", () => {
   const content = ideaInput?.value.trim();
 
@@ -118,54 +126,114 @@ document.getElementById("saveIdea")?.addEventListener("click", () => {
   }
 
   const ideas = getIdeas();
+
   ideas.push({
     content,
     date: new Date().toLocaleDateString("fr-FR")
   });
 
   localStorage.setItem("nexora_ideas", JSON.stringify(ideas));
-  ideaInput.value = "";
 
+  ideaInput.value = "";
   displayIdeas();
   showMessage("Idée enregistrée", "Ton idée a été sauvegardée.");
 });
 
+// =============================
+// GESTION DES PROJETS
+// =============================
+
+function getProjects() {
+  try {
+    return JSON.parse(localStorage.getItem("nexora_projects")) || [];
+  } catch {
+    return [];
+  }
+}
+
+function saveProjects(projects) {
+  localStorage.setItem("nexora_projects", JSON.stringify(projects));
+}
+
+function displayProjects() {
+  const list = document.getElementById("projectsList");
+  if (!list) return;
+
+  const projects = getProjects();
+  list.replaceChildren();
+
+  if (projects.length === 0) {
+    list.textContent = "Aucun projet enregistré pour le moment.";
+    return;
+  }
+
+  projects.forEach((project, index) => {
+    const card = document.createElement("div");
+    card.className = "card";
+
+    const heading = document.createElement("h3");
+    heading.textContent = project.name;
+
+    const description = document.createElement("p");
+    description.textContent = project.description;
+
+    const date = document.createElement("small");
+    date.textContent = "Créé le " + project.date;
+
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "Supprimer ce projet";
+
+    deleteButton.addEventListener("click", () => {
+      const updated = getProjects();
+      updated.splice(index, 1);
+      saveProjects(updated);
+      displayProjects();
+    });
+
+    card.append(heading, description, date, deleteButton);
+    list.appendChild(card);
+  });
+}
+
+// =============================
 // NEXORA PROJECT LAB
+// =============================
+
 document.getElementById("generateProject")?.addEventListener("click", () => {
-  const name = document.getElementById("projectName").value.trim();
-  const description = document.getElementById("projectDescription").value.trim();
+  const nameInput = document.getElementById("projectName");
+  const descriptionInput = document.getElementById("projectDescription");
   const output = document.getElementById("projectResult");
+
+  const name = nameInput.value.trim();
+  const description = descriptionInput.value.trim();
 
   if (!name || !description) {
     output.textContent = "Renseigne le nom et la description de ton projet.";
     return;
   }
 
-  const project = document.createElement("div");
-  project.className = "card";
+  const projects = getProjects();
+
+  const project = {
+    name,
+    description,
+    date: new Date().toLocaleDateString("fr-FR")
+  };
+
+  projects.push(project);
+  saveProjects(projects);
+
+  const card = document.createElement("div");
+  card.className = "card";
 
   const heading = document.createElement("h3");
-  heading.textContent = "Fiche de projet : " + name;
+  heading.textContent = "Projet créé : " + name;
 
-  const problemTitle = document.createElement("h4");
-  problemTitle.textContent = "Description du projet";
+  const descriptionTitle = document.createElement("h4");
+  descriptionTitle.textContent = "Description";
 
-  const problem = document.createElement("p");
-  problem.textContent = description;
-
-  const audienceTitle = document.createElement("h4");
-  audienceTitle.textContent = "Public concerné";
-
-  const audience = document.createElement("p");
-  audience.textContent =
-    "À définir : identifie les personnes qui rencontrent ce problème.";
-
-  const solutionTitle = document.createElement("h4");
-  solutionTitle.textContent = "Solution envisagée";
-
-  const solution = document.createElement("p");
-  solution.textContent =
-    "Décris comment ton projet pourrait répondre au problème présenté.";
+  const descriptionText = document.createElement("p");
+  descriptionText.textContent = description;
 
   const stepsTitle = document.createElement("h4");
   stepsTitle.textContent = "Prochaines étapes";
@@ -175,39 +243,46 @@ document.getElementById("generateProject")?.addEventListener("click", () => {
   [
     "Identifier précisément le besoin.",
     "Définir les personnes concernées.",
-    "Imaginer une première solution simple.",
-    "Créer une première version du projet.",
-    "La tester et l'améliorer."
+    "Imaginer une solution adaptée.",
+    "Créer une première version.",
+    "Tester et améliorer le projet."
   ].forEach(text => {
     const item = document.createElement("li");
     item.textContent = text;
     steps.appendChild(item);
   });
 
-  project.append(
+  card.append(
     heading,
-    problemTitle,
-    problem,
-    audienceTitle,
-    audience,
-    solutionTitle,
-    solution,
+    descriptionTitle,
+    descriptionText,
     stepsTitle,
     steps
   );
 
-  output.replaceChildren(project);
+  output.replaceChildren(card);
+
+  nameInput.value = "";
+  descriptionInput.value = "";
+
+  displayProjects();
 });
 
-// Menu
+// =============================
+// MENU
+// =============================
+
 document.getElementById("menuBtn")?.addEventListener("click", () => {
   document.querySelector("header")?.classList.toggle("menu-open");
 });
 
-// Affichage initial
-displayIdeas();
+// =============================
+// INITIALISATION
+// =============================
 
-// Mode hors connexion
+displayIdeas();
+displayProjects();
+
 window.addEventListener("load", () => {
   if ("serviceWorker" in navigator) {
     navigator.serviceWorker.register("./sw.js").catch(error => {
