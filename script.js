@@ -107,3 +107,11 @@ document.getElementById("menuBtn")
   });
 
 console.log("NEXORA est initialisé.");
+// Activation du mode hors connexion
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(() => console.log("NEXORA hors connexion activé"))
+      .catch(error => console.error("Erreur PWA :", error));
+  });
+}
