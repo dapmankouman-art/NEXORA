@@ -1,22 +1,17 @@
 
 const result = document.getElementById("result");
 const ideaInput = document.getElementById("ideaInput");
-const ideasList = document.getElementById("ideasList");
 
-// Récupération des idées sauvegardées
 function getIdeas() {
   try {
-    return JSON.parse(
-      localStorage.getItem("nexora_ideas") || "[]"
-    );
+    return JSON.parse(localStorage.getItem("nexora_ideas")) || [];
   } catch {
     return [];
   }
 }
 
-// Affichage des messages
 function showMessage(title, message) {
-  result.textContent = "";
+  if (!result) return;
 
   const card = document.createElement("div");
   card.className = "card";
@@ -28,154 +23,197 @@ function showMessage(title, message) {
   paragraph.textContent = message;
 
   card.append(heading, paragraph);
-  result.appendChild(card);
-
-  document.querySelector(".workspace")
-    .scrollIntoView({ behavior: "smooth" });
+  result.replaceChildren(card);
 }
 
-// Affichage de l'historique
 function displayIdeas() {
-  const ideas = getIdeas();
+  const list = document.getElementById("ideasList");
+  if (!list) return;
 
-  ideasList.textContent = "";
+  const ideas = getIdeas();
+  list.replaceChildren();
 
   if (ideas.length === 0) {
-    ideasList.textContent =
-      "Aucune idée enregistrée pour le moment.";
+    list.textContent = "Aucune idée enregistrée pour le moment.";
     return;
   }
 
   ideas.forEach((idea, index) => {
-    const card = document.createElement("article");
+    const card = document.createElement("div");
     card.className = "card";
-
-    const title = document.createElement("h3");
-    title.textContent = "Idée " + (index + 1);
 
     const content = document.createElement("p");
     content.textContent = idea.content;
 
     const date = document.createElement("small");
-    date.textContent = idea.date || "";
+    date.textContent = idea.date;
 
     const deleteButton = document.createElement("button");
     deleteButton.textContent = "Supprimer";
+
     deleteButton.addEventListener("click", () => {
       const updated = getIdeas();
       updated.splice(index, 1);
-
-      localStorage.setItem(
-        "nexora_ideas",
-        JSON.stringify(updated)
-      );
-
+      localStorage.setItem("nexora_ideas", JSON.stringify(updated));
       displayIdeas();
     });
 
-    card.append(title, content, date, deleteButton);
-    ideasList.appendChild(card);
+    card.append(content, date, deleteButton);
+    list.appendChild(card);
   });
 }
 
-// Découverte
 function discover() {
   showMessage(
-    "Découverte NEXORA",
-    "Explore les besoins autour de toi pour identifier de nouvelles opportunités."
+    "Découvrir les opportunités",
+    "Explore les besoins autour de toi et recherche des idées utiles."
   );
 }
 
-// Invention
 function invent() {
   showMessage(
-    "Laboratoire d'invention",
-    "Identifie un problème et imagine une solution originale."
+    "Inventer une idée",
+    "Observe un problème et imagine une solution nouvelle."
   );
 }
 
-// Projet
 function createProject() {
   showMessage(
-    "Création de projet",
-    "Décris ton idée dans le laboratoire pour commencer à la développer."
+    "Créer un projet",
+    "Utilise NEXORA PROJECT LAB pour construire ton projet."
   );
 }
 
-// Résolution
 function solve() {
   showMessage(
-    "Centre de solutions",
-    "Décris ton problème pour organiser des pistes de solutions."
+    "Trouver une solution",
+    "Décris un problème et réfléchis à plusieurs solutions possibles."
   );
 }
 
-// Connexion des boutons
+// Navigation des cartes
 document.querySelectorAll("[data-action]").forEach(button => {
   button.addEventListener("click", () => {
-    const action = button.dataset.action;
+    const actions = {
+      discover,
+      invent,
+      project: createProject,
+      solve
+    };
 
-    if (action === "discover") discover();
-    if (action === "invent") invent();
-    if (action === "project") createProject();
-    if (action === "solve") solve();
+    actions[button.dataset.action]?.();
   });
 });
 
-document.getElementById("discoverBtn")
-  .addEventListener("click", discover);
+// Bouton principal
+document.getElementById("discoverBtn")?.addEventListener("click", discover);
 
-// Enregistrement des idées
-document.getElementById("saveIdea")
-  .addEventListener("click", () => {
-    const idea = ideaInput.value.trim();
+// Enregistrer une idée
+document.getElementById("saveIdea")?.addEventListener("click", () => {
+  const content = ideaInput?.value.trim();
 
-    if (!idea) {
-      showMessage(
-        "Attention",
-        "Écris une idée avant de l'enregistrer."
-      );
-      return;
-    }
+  if (!content) {
+    showMessage("Attention", "Écris d'abord ton idée.");
+    return;
+  }
 
-    const ideas = getIdeas();
-
-    ideas.push({
-      content: idea,
-      date: new Date().toLocaleString("fr-FR")
-    });
-
-    localStorage.setItem(
-      "nexora_ideas",
-      JSON.stringify(ideas)
-    );
-
-    ideaInput.value = "";
-
-    displayIdeas();
-
-    showMessage(
-      "Idée enregistrée !",
-      "Ton idée est maintenant disponible dans ton historique."
-    );
+  const ideas = getIdeas();
+  ideas.push({
+    content,
+    date: new Date().toLocaleDateString("fr-FR")
   });
+
+  localStorage.setItem("nexora_ideas", JSON.stringify(ideas));
+  ideaInput.value = "";
+
+  displayIdeas();
+  showMessage("Idée enregistrée", "Ton idée a été sauvegardée.");
+});
+
+// NEXORA PROJECT LAB
+document.getElementById("generateProject")?.addEventListener("click", () => {
+  const name = document.getElementById("projectName").value.trim();
+  const description = document.getElementById("projectDescription").value.trim();
+  const output = document.getElementById("projectResult");
+
+  if (!name || !description) {
+    output.textContent = "Renseigne le nom et la description de ton projet.";
+    return;
+  }
+
+  const project = document.createElement("div");
+  project.className = "card";
+
+  const heading = document.createElement("h3");
+  heading.textContent = "Fiche de projet : " + name;
+
+  const problemTitle = document.createElement("h4");
+  problemTitle.textContent = "Description du projet";
+
+  const problem = document.createElement("p");
+  problem.textContent = description;
+
+  const audienceTitle = document.createElement("h4");
+  audienceTitle.textContent = "Public concerné";
+
+  const audience = document.createElement("p");
+  audience.textContent =
+    "À définir : identifie les personnes qui rencontrent ce problème.";
+
+  const solutionTitle = document.createElement("h4");
+  solutionTitle.textContent = "Solution envisagée";
+
+  const solution = document.createElement("p");
+  solution.textContent =
+    "Décris comment ton projet pourrait répondre au problème présenté.";
+
+  const stepsTitle = document.createElement("h4");
+  stepsTitle.textContent = "Prochaines étapes";
+
+  const steps = document.createElement("ol");
+
+  [
+    "Identifier précisément le besoin.",
+    "Définir les personnes concernées.",
+    "Imaginer une première solution simple.",
+    "Créer une première version du projet.",
+    "La tester et l'améliorer."
+  ].forEach(text => {
+    const item = document.createElement("li");
+    item.textContent = text;
+    steps.appendChild(item);
+  });
+
+  project.append(
+    heading,
+    problemTitle,
+    problem,
+    audienceTitle,
+    audience,
+    solutionTitle,
+    solution,
+    stepsTitle,
+    steps
+  );
+
+  output.replaceChildren(project);
+});
 
 // Menu
-document.getElementById("menuBtn")
-  .addEventListener("click", () => {
-    document.querySelector(".dashboard")
-      .scrollIntoView({ behavior: "smooth" });
-  });
+document.getElementById("menuBtn")?.addEventListener("click", () => {
+  document.querySelector("header")?.classList.toggle("menu-open");
+});
 
-// Chargement initial
+// Affichage initial
 displayIdeas();
 
-// Service worker
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("./sw.js")
-      .catch(error => console.error("Erreur PWA :", error));
-  });
-}
+// Mode hors connexion
+window.addEventListener("load", () => {
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js").catch(error => {
+      console.log("Service Worker :", error);
+    });
+  }
+});
 
-console.log("NEXORA 1.1 initialisé.");
+console.log("NEXORA est initialisé.");
