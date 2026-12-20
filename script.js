@@ -1,25 +1,88 @@
 
 const result = document.getElementById("result");
 const ideaInput = document.getElementById("ideaInput");
+const ideasList = document.getElementById("ideasList");
 
-// Navigation des différentes fonctions
+// Récupération des idées sauvegardées
+function getIdeas() {
+  try {
+    return JSON.parse(
+      localStorage.getItem("nexora_ideas") || "[]"
+    );
+  } catch {
+    return [];
+  }
+}
+
+// Affichage des messages
 function showMessage(title, message) {
-  result.innerHTML = `
-    <div class="card">
-      <h3>${title}</h3>
-      <p>${message}</p>
-    </div>
-  `;
+  result.textContent = "";
+
+  const card = document.createElement("div");
+  card.className = "card";
+
+  const heading = document.createElement("h3");
+  heading.textContent = title;
+
+  const paragraph = document.createElement("p");
+  paragraph.textContent = message;
+
+  card.append(heading, paragraph);
+  result.appendChild(card);
 
   document.querySelector(".workspace")
     .scrollIntoView({ behavior: "smooth" });
+}
+
+// Affichage de l'historique
+function displayIdeas() {
+  const ideas = getIdeas();
+
+  ideasList.textContent = "";
+
+  if (ideas.length === 0) {
+    ideasList.textContent =
+      "Aucune idée enregistrée pour le moment.";
+    return;
+  }
+
+  ideas.forEach((idea, index) => {
+    const card = document.createElement("article");
+    card.className = "card";
+
+    const title = document.createElement("h3");
+    title.textContent = "Idée " + (index + 1);
+
+    const content = document.createElement("p");
+    content.textContent = idea.content;
+
+    const date = document.createElement("small");
+    date.textContent = idea.date || "";
+
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "Supprimer";
+    deleteButton.addEventListener("click", () => {
+      const updated = getIdeas();
+      updated.splice(index, 1);
+
+      localStorage.setItem(
+        "nexora_ideas",
+        JSON.stringify(updated)
+      );
+
+      displayIdeas();
+    });
+
+    card.append(title, content, date, deleteButton);
+    ideasList.appendChild(card);
+  });
 }
 
 // Découverte
 function discover() {
   showMessage(
     "Découverte NEXORA",
-    "Explore les problèmes autour de toi. Chaque problème peut devenir une opportunité."
+    "Explore les besoins autour de toi pour identifier de nouvelles opportunités."
   );
 }
 
@@ -27,15 +90,15 @@ function discover() {
 function invent() {
   showMessage(
     "Laboratoire d'invention",
-    "Identifie un problème, imagine une solution originale et réfléchis à la manière de la réaliser."
+    "Identifie un problème et imagine une solution originale."
   );
 }
 
-// Création de projet
+// Projet
 function createProject() {
   showMessage(
     "Création de projet",
-    "Commence par décrire ton idée dans le laboratoire d'idées."
+    "Décris ton idée dans le laboratoire pour commencer à la développer."
   );
 }
 
@@ -43,11 +106,11 @@ function createProject() {
 function solve() {
   showMessage(
     "Centre de solutions",
-    "Décris un problème précis. NEXORA t'aidera à organiser les pistes de solutions."
+    "Décris ton problème pour organiser des pistes de solutions."
   );
 }
 
-// Boutons des cartes
+// Connexion des boutons
 document.querySelectorAll("[data-action]").forEach(button => {
   button.addEventListener("click", () => {
     const action = button.dataset.action;
@@ -59,27 +122,23 @@ document.querySelectorAll("[data-action]").forEach(button => {
   });
 });
 
-// Bouton principal
 document.getElementById("discoverBtn")
   .addEventListener("click", discover);
 
 // Enregistrement des idées
 document.getElementById("saveIdea")
   .addEventListener("click", () => {
-
     const idea = ideaInput.value.trim();
 
     if (!idea) {
       showMessage(
         "Attention",
-        "Écris d'abord ton idée avant de l'enregistrer."
+        "Écris une idée avant de l'enregistrer."
       );
       return;
     }
 
-    let ideas = JSON.parse(
-      localStorage.getItem("nexora_ideas") || "[]"
-    );
+    const ideas = getIdeas();
 
     ideas.push({
       content: idea,
@@ -93,9 +152,11 @@ document.getElementById("saveIdea")
 
     ideaInput.value = "";
 
+    displayIdeas();
+
     showMessage(
       "Idée enregistrée !",
-      "Ton idée a été sauvegardée sur cet appareil. Tu peux continuer à développer ton projet."
+      "Ton idée est maintenant disponible dans ton historique."
     );
   });
 
@@ -106,12 +167,15 @@ document.getElementById("menuBtn")
       .scrollIntoView({ behavior: "smooth" });
   });
 
-console.log("NEXORA est initialisé.");
-// Activation du mode hors connexion
+// Chargement initial
+displayIdeas();
+
+// Service worker
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
     navigator.serviceWorker.register("./sw.js")
-      .then(() => console.log("NEXORA hors connexion activé"))
       .catch(error => console.error("Erreur PWA :", error));
   });
 }
+
+console.log("NEXORA 1.1 initialisé.");
