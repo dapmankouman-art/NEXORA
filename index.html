@@ -1,0 +1,100 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#080b18">
+  <meta name="description" content="NEXORA transforme les idées en opportunités et en projets concrets.">
+  <title>NEXORA — Imagine. Crée. Réalise.</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <header class="header">
+    <a href="#" class="logo">NEX<span>ORA</span></a>
+    <button id="menuBtn" aria-label="Ouvrir le menu">☰</button>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="tag">✦ L'innovation commence ici</div>
+
+      <h1>
+        Imagine le possible.<br>
+        <span>Construis l'avenir.</span>
+      </h1>
+
+      <p>
+        Découvre des opportunités, transforme tes idées
+        et construis des projets qui ont du potentiel.
+      </p>
+
+      <button class="primary-btn" id="discoverBtn">
+        Découvrir mes opportunités →
+      </button>
+    </section>
+
+    <section class="dashboard">
+      <h2>Ton espace NEXORA</h2>
+      <p class="subtitle">Que souhaites-tu accomplir aujourd'hui ?</p>
+
+      <div class="cards">
+
+        <article class="card" id="opportunityCard">
+          <div class="card-icon">✧</div>
+          <h3>Découvrir</h3>
+          <p>Explore de nouvelles opportunités.</p>
+          <button data-action="discover">Explorer →</button>
+        </article>
+
+        <article class="card" id="ideaCard">
+          <div class="card-icon">💡</div>
+          <h3>Inventer</h3>
+          <p>Transforme une idée en invention.</p>
+          <button data-action="invent">Inventer →</button>
+        </article>
+
+        <article class="card" id="projectCard">
+          <div class="card-icon">◈</div>
+          <h3>Créer un projet</h3>
+          <p>Donne vie à tes ambitions.</p>
+          <button data-action="project">Commencer →</button>
+        </article>
+
+        <article class="card" id="solutionCard">
+          <div class="card-icon">⌘</div>
+          <h3>Résoudre</h3>
+          <p>Trouve des solutions aux problèmes.</p>
+          <button data-action="solve">Résoudre →</button>
+        </article>
+
+      </div>
+    </section>
+
+    <section class="workspace">
+      <h2>Ton laboratoire d'idées</h2>
+      <p>Une idée peut devenir le début d'une grande aventure.</p>
+
+      <textarea id="ideaInput"
+        placeholder="Décris ton idée ici..."></textarea>
+
+      <button class="primary-btn" id="saveIdea">
+        Enregistrer mon idée
+      </button>
+
+      <div id="result" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="logo">NEX<span>ORA</span></div>
+    <p>Imagine. Crée. Réalise.</p>
+    <small>© 2026 NEXORA — Tous droits réservés.</small>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
