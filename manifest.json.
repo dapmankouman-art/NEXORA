@@ -1,0 +1,17 @@
+
+{
+  "name": "NEXORA - Imagine. Crée. Réalise.",
+  "short_name": "NEXORA",
+  "description": "Une plateforme intelligente pour découvrir des opportunités et développer des projets.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#080b18",
+  "theme_color": "#080b18",
+  "categories": [
+    "education",
+    "productivity",
+    "utilities"
+  ]
+}
